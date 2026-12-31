@@ -1,0 +1,1 @@
+Fix the three StateVector fallbacks in a separate PR, add regression tests, and remove the corresponding JET exceptions. Keep the other seven exceptions specific to the abstract interface methods.
