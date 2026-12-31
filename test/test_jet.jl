@@ -1,29 +1,26 @@
 using QuantumInterface
+using QuantumInterface: Basis, SumBasis, StateVector, embed, identityoperator, reduced, traceout!
+using LinearAlgebra: norm, normalize!
 using Test
 using JET
 
-using JET: ReportPass, DefinitionAnalysisPass, BasicPass, InferenceErrorReport, UncaughtExceptionReport, MethodErrorReport
-
-# We define abstract methods, so it is unsurprising that there are no matching methods unless
-# we import other libraries.
-# TODO find a more fine-grained way to check these.
-struct NoMatchingMethodIsOK <: ReportPass end
-
-# ignores `MethodErrorReport` analyzed by `JETAnalyzer`
-(::NoMatchingMethodIsOK)(::Type{MethodErrorReport}, @nospecialize(_...)) = return
-
-function (::NoMatchingMethodIsOK)(report_type::Type{<:InferenceErrorReport}, @nospecialize(args...))
-    DefinitionAnalysisPass()(report_type, args...) # Using it instead of BasePass, see https://github.com/aviatesk/JET.jl/pull/532
-end
-
 @testset "JET checks" begin
-    rep = report_package("QuantumInterface";
-        report_pass=NoMatchingMethodIsOK(),
-        ignored_modules=(
-            #AnyFrameModule(...),
-        )
+    interface_methods = (
+        # These methods delegate to operations provided by downstream packages.
+        which(embed, (SumBasis, Any, Any)),
+        which(traceout!, (StateVector, Any)),
+        which(reduced, (Any, Any)),
+        which(identityoperator, (Basis,)),
+        which(identityoperator, (Basis, Basis)),
+        which(*, (StateVector, Number)),
+        which(adjoint, (StateVector,)),
+        # These fallbacks call arithmetic_unary_error, currently defined only for operators.
+        which(-, (StateVector,)),
+        which(norm, (StateVector,)),
+        which(normalize!, (StateVector,)),
     )
-    @show rep
-    @test length(JET.get_reports(rep)) <= 3
-    @test_broken length(JET.get_reports(rep)) == 0
+    JET.test_package(QuantumInterface;
+        target_modules = (QuantumInterface,),
+        ignored_modules = JET.LastFrameMethod.(interface_methods),
+    )
 end
