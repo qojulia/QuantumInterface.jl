@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Require Julia 1.10 or later.
+- Throw `ArgumentError` for unsupported negation, `norm`, and `normalize!` on state vectors.
 
 ## v0.4.4 - 2026-08-31
 
