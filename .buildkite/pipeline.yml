@@ -1,0 +1,16 @@
+env:
+  JULIA_NUM_THREADS: "2"
+  JULIA_NUM_PRECOMPILE_TASKS: "1"
+
+secrets:
+  CODECOV_TOKEN: CODECOV_TOKEN_qojulia
+
+steps:
+  - label: "QuantumInterface Tests - base tests"
+    plugins:
+      - QuantumSavory/julia#v1:
+          version: "1"
+      - JuliaCI/julia-test#v1:
+      - JuliaCI/julia-coverage#v1: ~
+    agents:
+      queue: default-queue
