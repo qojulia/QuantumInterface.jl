@@ -1,6 +1,5 @@
 using QuantumInterface
 using QuantumInterface: Basis, SumBasis, StateVector, embed, identityoperator, reduced, traceout!
-using LinearAlgebra: norm, normalize!
 using Test
 using JET
 
@@ -14,10 +13,6 @@ using JET
         which(identityoperator, (Basis, Basis)),
         which(*, (StateVector, Number)),
         which(adjoint, (StateVector,)),
-        # These fallbacks call arithmetic_unary_error, currently defined only for operators.
-        which(-, (StateVector,)),
-        which(norm, (StateVector,)),
-        which(normalize!, (StateVector,)),
     )
     JET.test_package(QuantumInterface;
         target_modules = (QuantumInterface,),
